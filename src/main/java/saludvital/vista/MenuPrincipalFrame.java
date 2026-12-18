@@ -1,0 +1,73 @@
+package saludvital.vista;
+
+import saludvital.modelo.Sesion;
+import saludvital.modelo.UsuarioAutenticado;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+
+/**
+ * Ventana principal. Cada perfil ve solo sus pestañas.
+ * A medida que construyas pantallas, reemplaza los paneles de ejemplo.
+ */
+public class MenuPrincipalFrame extends JFrame {
+
+    public MenuPrincipalFrame(UsuarioAutenticado usuario) {
+        super("Salud Vital - " + usuario.perfil());
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setPreferredSize(new Dimension(900, 600));
+
+        JTabbedPane pestanas = new JTabbedPane();
+        switch (usuario.perfil()) {
+            case RECEPCIONISTA -> {
+                pestanas.addTab("Pacientes", pendiente("Registrar y actualizar pacientes"));
+                pestanas.addTab("Citas", pendiente("Agendar, cancelar y registrar llegada"));
+                pestanas.addTab("Sin cita", pendiente("Turnos de atención sin cita"));
+                pestanas.addTab("Facturación", pendiente("Cargos, factura, pagos y deuda"));
+            }
+            case ADMINISTRADOR -> {
+                pestanas.addTab("Tarifas", pendiente("Costos de consultas y servicios"));
+                pestanas.addTab("Convenios", pendiente("Convenios y descuentos"));
+                pestanas.addTab("Catálogos", pendiente("Catálogos"));
+                pestanas.addTab("Médicos", pendiente("Médicos y horarios"));
+                pestanas.addTab("Usuarios", pendiente("Usuarios y roles"));
+            }
+            case DIRECCION -> {
+                pestanas.addTab("Servicios", pendiente("Listado de servicios y especialidades"));
+                pestanas.addTab("Citas de paciente", pendiente("Informe de citas de un paciente"));
+                pestanas.addTab("Ingresos", pendiente("Consolidado mensual de servicios adicionales"));
+                pestanas.addTab("Estadísticas", pendiente("Ocupación, más solicitados, cancelación"));
+                pestanas.addTab("Deudas", pendiente("Pacientes con deudas"));
+            }
+        }
+
+        JButton btnSalir = new JButton("Cerrar sesión");
+        btnSalir.addActionListener(e -> {
+            Sesion.cerrar();
+            new LoginFrame().setVisible(true);
+            dispose();
+        });
+        JPanel barra = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        barra.add(new JLabel("Usuario: " + usuario.login() + "  "));
+        barra.add(btnSalir);
+
+        add(barra, BorderLayout.NORTH);
+        add(pestanas, BorderLayout.CENTER);
+        pack();
+        setLocationRelativeTo(null);
+    }
+
+    private JPanel pendiente(String descripcion) {
+        JPanel p = new JPanel(new BorderLayout());
+        p.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        p.add(new JLabel("Pendiente de construir: " + descripcion), BorderLayout.NORTH);
+        return p;
+    }
+}
