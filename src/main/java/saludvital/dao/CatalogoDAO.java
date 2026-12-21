@@ -20,13 +20,27 @@ public class CatalogoDAO {
 
     /** Categorias de paciente (tabla C_PACIENTE). codigo = cod_categoria, texto = nombre. */
     public List<Opcion> listarCategorias() throws SQLException {
-        final String sql = "SELECT COD_CATEGORIA AS CODIGO, NOMBRE AS TEXTO FROM C_PACIENTE ORDER BY NOMBRE";
+        final String sql = """
+        SELECT
+            COD_CATEGORIA AS CODIGO,
+            NOMBRE AS TEXTO
+        FROM
+            C_PACIENTE
+        ORDER BY
+            NOMBRE""";
         return listar(sql, "listarCategorias");
     }
 
     /** Aseguradoras (tabla ASEGURADORA). codigo = cod_aseguradora, texto = nombre. */
     public List<Opcion> listarAseguradoras() throws SQLException {
-        final String sql = "SELECT COD_ASEGURADORA AS CODIGO, NOMBRE AS TEXTO FROM ASEGURADORA ORDER BY NOMBRE";
+        final String sql = """
+        SELECT
+            COD_ASEGURADORA AS CODIGO,
+            NOMBRE AS TEXTO
+        FROM
+            ASEGURADORA
+        ORDER BY
+            NOMBRE""";
         return listar(sql, "listarAseguradoras");
     }
 
@@ -35,8 +49,28 @@ public class CatalogoDAO {
      * Piensa si deben aparecer las empresas inactivas.
      */
     public List<Opcion> listarEmpresasConvenio() throws SQLException {
-        final String sql = "SELECT NIT AS CODIGO, NOMBRE AS TEXTO FROM EMP_CONVENIO ORDER BY NOMBRE";
+        final String sql = """
+        SELECT
+            NIT AS CODIGO,
+            NOMBRE AS TEXTO
+        FROM
+            EMP_CONVENIO
+        ORDER BY
+            NOMBRE""";
         return listar(sql, "listarEmpresasConvenio");
+    }
+
+    /** Especialidades médicas (tabla ESPECIALIDAD). codigo = cod_especialidad, texto = nombre. */
+    public List<Opcion> listarEspecialidades() throws SQLException {
+        final String sql = """
+        SELECT
+            COD_ESPECIALIDAD AS CODIGO,
+            NOMBRE AS TEXTO
+        FROM
+            ESPECIALIDAD
+        ORDER BY
+            NOMBRE""";
+        return listar(sql, "listarEspecialidades");
     }
 
     private List<Opcion> listar(String sql, String metodo) throws SQLException {
@@ -52,5 +86,19 @@ public class CatalogoDAO {
             }
         }
         return opciones;
+    }
+
+        /** Tipos de consulta (tabla TIPO_CONSULTA). codigo = cod_tipo, texto = nombre. */
+    public List<Opcion> listarTiposConsulta() throws SQLException {
+
+        final String sql = """
+            SELECT
+                COD_TIPO AS CODIGO,
+                NOMBRE AS TEXTO
+            FROM
+                TIPO_CONSULTA
+            ORDER BY
+                NOMBRE """;
+        return listar(sql, "listarTiposConsulta");
     }
 }

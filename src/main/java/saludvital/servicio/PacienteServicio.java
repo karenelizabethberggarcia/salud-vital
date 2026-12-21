@@ -9,8 +9,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Reglas de negocio de pacientes. Aqui no hay SQL: se validan los datos ANTES de ir a la base
- * para dar mensajes claros al usuario. Las restricciones de la base (CHECK, FK, UNIQUE) siguen
+ * Reglas de negocio de pacientes. se validan los datos ANTES de ir a la base
+ * para dar mensajes claros al usuario. Las restricciones de la base  siguen
  * siendo la ultima defensa; estas validaciones las reflejan.
  *
  * Las validaciones fallidas lanzan IllegalArgumentException con el mensaje para el usuario.

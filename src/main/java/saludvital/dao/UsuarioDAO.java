@@ -18,11 +18,22 @@ public class UsuarioDAO {
      * login, contrasena, estado, nombre_rol
      */
     public Optional<UsuarioAutenticado> buscarPorLogin(String login) throws SQLException {
-        final String sql = " SELECT login, contrasena, estado, nombre AS nombre_rol " +
-                " FROM usuario u " +
-                " JOIN rol r ON u.cod_rol = r.cod_rol " +
-                " WHERE login = ? " +
-                " GROUP BY u.login, u.contrasena, u.estado, r.nombre ";
+        final String sql = """
+        SELECT
+            LOGIN,
+            CONTRASENA,
+            ESTADO,
+            NOMBRE AS NOMBRE_ROL
+        FROM
+            USUARIO U
+            JOIN ROL R ON U.COD_ROL = R.COD_ROL
+        WHERE
+            LOGIN = ?
+        GROUP BY
+            U.LOGIN,
+            U.CONTRASENA,
+            U.ESTADO,
+            R.NOMBRE""";
 
         try (Connection con = Conexion.obtener();
             PreparedStatement ps = con.prepareStatement(sql)) {
