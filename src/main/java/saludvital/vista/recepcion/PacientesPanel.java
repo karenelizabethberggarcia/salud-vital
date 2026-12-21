@@ -11,6 +11,7 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -55,6 +56,7 @@ public class PacientesPanel extends JPanel {
         add(construirBusqueda(), BorderLayout.NORTH);
         add(construirFormulario(), BorderLayout.CENTER);
         add(construirBotones(), BorderLayout.SOUTH);
+        add(new JScrollPane(construirFormulario()), BorderLayout.CENTER);
         cargarListas();
     }
 
@@ -73,37 +75,42 @@ public class PacientesPanel extends JPanel {
     }
 
     private JPanel construirFormulario() {
-        JPanel p = new JPanel(new GridBagLayout());
-        p.setBorder(BorderFactory.createTitledBorder("Datos del paciente"));
-        GridBagConstraints c = new GridBagConstraints();
-        c.insets = new Insets(4, 6, 4, 6);
-        c.anchor = GridBagConstraints.WEST;
+            JPanel p = new JPanel(new GridBagLayout());
+            p.setBorder(BorderFactory.createTitledBorder("Datos del paciente"));
+            GridBagConstraints c = new GridBagConstraints();
+            c.insets = new Insets(3, 8, 3, 8);
+            c.anchor = GridBagConstraints.WEST;
 
-        int fila = 0;
-        fila = agregar(p, c, fila, "Tipo de documento *", cmbTipoDoc);
-        fila = agregar(p, c, fila, "Documento *", txtDocumento);
-        fila = agregar(p, c, fila, "Nombres *", txtNombres);
-        fila = agregar(p, c, fila, "Apellidos *", txtApellidos);
-        fila = agregar(p, c, fila, "Fecha de nacimiento * (AAAA-MM-DD)", txtNacimiento);
-        fila = agregar(p, c, fila, "Correo", txtCorreo);
-        fila = agregar(p, c, fila, "Calle", txtCalle);
-        fila = agregar(p, c, fila, "Ciudad", txtCiudad);
-        fila = agregar(p, c, fila, "Teléfonos (separados por coma)", txtTelefonos);
-        fila = agregar(p, c, fila, "Categoría *", cmbCategoria);
-        fila = agregar(p, c, fila, "Aseguradora", cmbAseguradora);
-        fila = agregar(p, c, fila, "Empresa con convenio", cmbEmpresa);
-        agregar(p, c, fila, "Documento del acudiente", txtAcudiente);
-        return p;
-    }
+            int fila = 0;
+            fila = agregar(p, c, fila, "Tipo de documento *", cmbTipoDoc);
+            fila = agregar(p, c, fila, "Documento *", txtDocumento);
+            fila = agregar(p, c, fila, "Nombres *", txtNombres);
+            fila = agregar(p, c, fila, "Apellidos *", txtApellidos);
+            fila = agregar(p, c, fila, "Fecha de nacimiento * (AAAA-MM-DD)", txtNacimiento);
+            fila = agregar(p, c, fila, "Correo", txtCorreo);
+            fila = agregar(p, c, fila, "Calle", txtCalle);
+            fila = agregar(p, c, fila, "Ciudad", txtCiudad);
+            fila = agregar(p, c, fila, "Teléfonos (separados por coma)", txtTelefonos);
+            fila = agregar(p, c, fila, "Categoría *", cmbCategoria);
+            fila = agregar(p, c, fila, "Aseguradora", cmbAseguradora);
+            fila = agregar(p, c, fila, "Empresa con convenio", cmbEmpresa);
+            agregar(p, c, fila, "Documento del acudiente", txtAcudiente);
+            return p;
+        }
 
-    private int agregar(JPanel p, GridBagConstraints c, int fila, String etiqueta, java.awt.Component campo) {
-        c.gridx = 0;
-        c.gridy = fila;
-        p.add(new JLabel(etiqueta + ":"), c);
-        c.gridx = 1;
-        p.add(campo, c);
-        return fila + 1;
-    }
+        private int agregar(JPanel p, GridBagConstraints c, int fila, String etiqueta, java.awt.Component campo) {
+            c.gridx = 0;
+            c.gridy = fila;
+            c.weightx = 0.0;
+            c.fill = GridBagConstraints.NONE;
+            p.add(new JLabel(etiqueta + ":"), c);
+
+            c.gridx = 1;
+            c.weightx = 1.0;
+            c.fill = GridBagConstraints.HORIZONTAL;
+            p.add(campo, c);
+            return fila + 1;
+        }
 
     private JPanel construirBotones() {
         JPanel p = new JPanel(new BorderLayout());

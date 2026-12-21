@@ -1,9 +1,8 @@
 package saludvital.modelo;
 
-/**
- * Los tres perfiles del sistema. Debe coincidir con los nombres que cargues
- * en la tabla ROL (se comparan sin importar mayusculas/minusculas).
- */
+
+//Los tres perfiles del sistema. 
+
 public enum Perfil {
     RECEPCIONISTA,
     ADMINISTRADOR,

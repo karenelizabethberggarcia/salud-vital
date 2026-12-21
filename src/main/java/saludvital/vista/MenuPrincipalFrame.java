@@ -2,6 +2,9 @@ package saludvital.vista;
 
 import saludvital.modelo.Sesion;
 import saludvital.modelo.UsuarioAutenticado;
+import saludvital.vista.recepcion.CitasPanel;
+import saludvital.vista.recepcion.MedicosDisponiblesPanel;
+import saludvital.vista.recepcion.PacientesPanel;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -22,13 +25,14 @@ public class MenuPrincipalFrame extends JFrame {
     public MenuPrincipalFrame(UsuarioAutenticado usuario) {
         super("Salud Vital - " + usuario.perfil());
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setPreferredSize(new Dimension(900, 600));
+        setPreferredSize(new Dimension(950, 620));
 
         JTabbedPane pestanas = new JTabbedPane();
         switch (usuario.perfil()) {
             case RECEPCIONISTA -> {
-                pestanas.addTab("Pacientes", pendiente("Registrar y actualizar pacientes"));
-                pestanas.addTab("Citas", pendiente("Agendar, cancelar y registrar llegada"));
+                pestanas.addTab("Pacientes", new PacientesPanel());
+                pestanas.addTab("Médicos disponibles", new MedicosDisponiblesPanel());
+                pestanas.addTab("Citas", new CitasPanel());
                 pestanas.addTab("Sin cita", pendiente("Turnos de atención sin cita"));
                 pestanas.addTab("Facturación", pendiente("Cargos, factura, pagos y deuda"));
             }
