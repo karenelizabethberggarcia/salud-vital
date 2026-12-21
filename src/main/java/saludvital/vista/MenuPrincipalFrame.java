@@ -2,6 +2,8 @@ package saludvital.vista;
 
 import saludvital.modelo.Sesion;
 import saludvital.modelo.UsuarioAutenticado;
+import saludvital.vista.administracion.AdminCostosPanel;
+import saludvital.vista.direccion.ReportesPanel;
 import saludvital.vista.recepcion.CitasPanel;
 import saludvital.vista.recepcion.MedicosDisponiblesPanel;
 import saludvital.vista.recepcion.PacientesPanel;
@@ -38,7 +40,8 @@ public class MenuPrincipalFrame extends JFrame {
                 pestanas.addTab("Facturación", pendiente("Cargos, factura, pagos y deuda"));
             }
             case ADMINISTRADOR -> {
-                pestanas.addTab("Tarifas", pendiente("Costos de consultas y servicios"));
+                pestanas.addTab("Tarifas", pendiente("servicios"));
+                pestanas.addTab("Costos de Consultas", new AdminCostosPanel());
                 pestanas.addTab("Convenios", pendiente("Convenios y descuentos"));
                 pestanas.addTab("Catálogos", pendiente("Catálogos"));
                 pestanas.addTab("Médicos", pendiente("Médicos y horarios"));
@@ -50,6 +53,7 @@ public class MenuPrincipalFrame extends JFrame {
                 pestanas.addTab("Ingresos", pendiente("Consolidado mensual de servicios adicionales"));
                 pestanas.addTab("Estadísticas", pendiente("Ocupación, más solicitados, cancelación"));
                 pestanas.addTab("Deudas", pendiente("Pacientes con deudas"));
+                pestanas.addTab("Reportes", new ReportesPanel());
             }
         }
 
