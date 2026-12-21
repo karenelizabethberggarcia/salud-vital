@@ -2,7 +2,9 @@ package saludvital.vista;
 
 import saludvital.modelo.Sesion;
 import saludvital.modelo.UsuarioAutenticado;
+import saludvital.vista.administracion.AdminCatalogosPanel;
 import saludvital.vista.administracion.AdminCostosPanel;
+import saludvital.vista.administracion.AdminServiciosPanel;
 import saludvital.vista.direccion.ReportesPanel;
 import saludvital.vista.recepcion.CitasPanel;
 import saludvital.vista.recepcion.MedicosDisponiblesPanel;
@@ -43,9 +45,11 @@ public class MenuPrincipalFrame extends JFrame {
                 pestanas.addTab("Tarifas", pendiente("servicios"));
                 pestanas.addTab("Costos de Consultas", new AdminCostosPanel());
                 pestanas.addTab("Convenios", pendiente("Convenios y descuentos"));
-                pestanas.addTab("Catálogos", pendiente("Catálogos"));
+                pestanas.addTab("Catálogos", new AdminCatalogosPanel());
                 pestanas.addTab("Médicos", pendiente("Médicos y horarios"));
                 pestanas.addTab("Usuarios", pendiente("Usuarios y roles"));
+                pestanas.addTab("Costos de Consultas", new AdminCostosPanel());
+                pestanas.addTab("Servicios Adicionales", new AdminServiciosPanel());
             }
             case DIRECCION -> {
                 pestanas.addTab("Servicios", pendiente("Listado de servicios y especialidades"));
