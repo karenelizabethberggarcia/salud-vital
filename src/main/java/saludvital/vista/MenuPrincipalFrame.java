@@ -5,6 +5,7 @@ import saludvital.modelo.UsuarioAutenticado;
 import saludvital.vista.recepcion.CitasPanel;
 import saludvital.vista.recepcion.MedicosDisponiblesPanel;
 import saludvital.vista.recepcion.PacientesPanel;
+import saludvital.vista.recepcion.SinCitaPanel;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -33,7 +34,7 @@ public class MenuPrincipalFrame extends JFrame {
                 pestanas.addTab("Pacientes", new PacientesPanel());
                 pestanas.addTab("Médicos disponibles", new MedicosDisponiblesPanel());
                 pestanas.addTab("Citas", new CitasPanel());
-                pestanas.addTab("Sin cita", pendiente("Turnos de atención sin cita"));
+                pestanas.addTab("Sin cita", new SinCitaPanel());
                 pestanas.addTab("Facturación", pendiente("Cargos, factura, pagos y deuda"));
             }
             case ADMINISTRADOR -> {

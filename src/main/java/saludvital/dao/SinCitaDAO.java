@@ -16,7 +16,7 @@ import java.util.List;
 
 public class SinCitaDAO {
 
-    //Médicos activos con horario en el día y hora indicados
+    /** Criterio 1: Médicos activos con horario en el día y hora indicados. */
     public List<String[]> listarMedicosDisponibles(int diaSemana, LocalTime hora) throws SQLException {
         final String sql = """
             SELECT
@@ -57,16 +57,13 @@ public class SinCitaDAO {
         return medicos;
     }
 
-    /** Calcula el siguiente número de turno para la fecha. */
+    /** Calcula el siguiente número de turno (n_turno) para la fecha. */
     public int siguienteTurno(LocalDate fecha) throws SQLException {
         final String sql = """
-            SELECT
-                COALESCE(MAX(SC.NUM_TURNO), 0) + 1
-            FROM
-                PUBLIC.SIN_CITA SC
-                INNER JOIN PUBLIC.ATENCION A ON SC.NUM_ATENCION = A.NUM_ATENCION
-            WHERE
-                A.FECHA = ?""";
+                SELECT COALESCE(MAX(sc.n_turno), 0) + 1
+                FROM public.turno_sin_cita sc
+                INNER JOIN public.atencion a ON sc.num_atencion = a.num_atencion
+                WHERE a.fecha = ?""";
         try (Connection con = Conexion.obtener();
                 PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setDate(1, Date.valueOf(fecha));
@@ -76,8 +73,8 @@ public class SinCitaDAO {
         }
     }
 
-    /** Criterio 2: Registra la atención y el turno (num_turno, hora_llegada, médico, tipo). */
-    public void registrar(int numAtencion, int numTurno, LocalDate fecha, LocalTime horaLlegada,
+    /** Criterio 2: Registra en ATENCION y TURNO_SIN_CITA dentro de una transacción. */
+    public void registrar(int numAtencion, int nTurno, LocalDate fecha, LocalTime hLlegada,
                             String idPaciente, String idMedico, int codTipo) throws SQLException {
         final String sqlAtencion = """
             INSERT INTO
@@ -94,11 +91,7 @@ public class SinCitaDAO {
 
         final String sqlSinCita = """
             INSERT INTO
-                PUBLIC.SIN_CITA (
-                    NUM_ATENCION,
-                    NUM_TURNO,
-                    HORA_LLEGADA
-                )
+                PUBLIC.TURNO_SIN_CITA (NUM_ATENCION, N_TURNO, H_LLEGADA)
             VALUES
                 (?, ?, ?)""";
 
@@ -115,8 +108,8 @@ public class SinCitaDAO {
                 }
                 try (PreparedStatement ps = con.prepareStatement(sqlSinCita)) {
                     ps.setInt(1, numAtencion);
-                    ps.setInt(2, numTurno);
-                    ps.setTime(3, Time.valueOf(horaLlegada));
+                    ps.setInt(2, nTurno);
+                    ps.setTime(3, Time.valueOf(hLlegada));
                     ps.executeUpdate();
                 }
                 con.commit();
@@ -131,9 +124,9 @@ public class SinCitaDAO {
         final String sql = """
             SELECT
                 A.NUM_ATENCION,
-                SC.NUM_TURNO,
+                SC.N_TURNO,
                 A.FECHA,
-                SC.HORA_LLEGADA,
+                SC.H_LLEGADA,
                 A.N_ID_PACIENTE,
                 CONCAT(PP.NOMBRES, ' ', PP.APELLIDOS) AS NOMBRE_PACIENTE,
                 A.N_ID_MEDICO,
@@ -142,26 +135,26 @@ public class SinCitaDAO {
                 A.ESTADO
             FROM
                 PUBLIC.ATENCION A
-                INNER JOIN PUBLIC.SIN_CITA SC ON A.NUM_ATENCION = SC.NUM_ATENCION
+                INNER JOIN PUBLIC.TURNO_SIN_CITA SC ON A.NUM_ATENCION = SC.NUM_ATENCION
                 INNER JOIN PUBLIC.PERSONA PP ON A.N_ID_PACIENTE = PP.N_IDENTIFICACION
                 INNER JOIN PUBLIC.PERSONA PM ON A.N_ID_MEDICO = PM.N_IDENTIFICACION
                 INNER JOIN PUBLIC.TIPO_CONSULTA TC ON A.COD_TIPO = TC.COD_TIPO
             WHERE
                 A.FECHA = ?
             ORDER BY
-                SC.NUM_TURNO""";
+                SC.N_TURNO""";
 
         List<SinCita> lista = new ArrayList<>();
         try (Connection con = Conexion.obtener();
-                PreparedStatement ps = con.prepareStatement(sql)) {
+            PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setDate(1, Date.valueOf(fecha));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     lista.add(new SinCita(
                             rs.getInt("num_atencion"),
-                            rs.getInt("num_turno"),
+                            rs.getInt("n_turno"),
                             rs.getDate("fecha").toLocalDate(),
-                            rs.getTime("hora_llegada").toLocalTime(),
+                            rs.getTime("h_llegada").toLocalTime(),
                             rs.getString("n_id_paciente"),
                             rs.getString("nombre_paciente"),
                             rs.getString("n_id_medico"),
