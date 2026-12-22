@@ -34,6 +34,24 @@ public class ReportesPanel extends JPanel {
     private final DefaultTableModel modCancelacion = crearModelo(
             "Especialidad", "Total Citas", "Canceladas", "Tasa Cancelación");
 
+    // Pestaña 4: Listado de servicios y especialidades
+    private final DefaultTableModel modCatServicios = crearModelo(
+            "Código", "Servicio", "Tipo Servicio", "Costo Unitario");
+    private final DefaultTableModel modCatEspecialidades = crearModelo(
+            "Código", "Especialidad", "Médicos Activos");
+
+    // Pestaña 5: Porcentaje de ocupación de los médicos
+    private final JTextField txtDesdeOcup = new JTextField(LocalDate.now().withDayOfMonth(1).toString(), 10);
+    private final JTextField txtHastaOcup = new JTextField(LocalDate.now().toString(), 10);
+    private final DefaultTableModel modOcupacion = crearModelo(
+            "Médico", "Especialidad", "Total Atenciones", "Atendidas", "Ocupación");
+
+    // Pestaña 6: Servicios más solicitados
+    private final JTextField txtDesdeSol = new JTextField(LocalDate.now().withDayOfMonth(1).toString(), 10);
+    private final JTextField txtHastaSol = new JTextField(LocalDate.now().toString(), 10);
+    private final DefaultTableModel modSolicitados = crearModelo(
+            "Servicio", "Tipo Servicio", "Total Solicitado", "Valor Total");
+
     public ReportesPanel() {
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
@@ -42,7 +60,12 @@ public class ReportesPanel extends JPanel {
         tabs.addTab("Citas de Paciente", construirTabCitas());
         tabs.addTab("Ingresos por Servicios", construirTabServicios());
         tabs.addTab("Tasa de Cancelación", construirTabCancelacion());
+        tabs.addTab("Servicios y Especialidades", construirTabCatalogos());
+        tabs.addTab("Ocupación de Médicos", construirTabOcupacion());
+        tabs.addTab("Servicios más Solicitados", construirTabSolicitados());
         add(tabs, BorderLayout.CENTER);
+
+        cargarCatalogos();
     }
 
     private JPanel construirTabCitas() {
@@ -103,6 +126,67 @@ public class ReportesPanel extends JPanel {
         return p;
     }
 
+    private JPanel construirTabCatalogos() {
+        JPanel p = new JPanel(new BorderLayout(6, 6));
+        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton btnRefrescar = new JButton("Actualizar listados");
+        top.add(btnRefrescar);
+        p.add(top, BorderLayout.NORTH);
+
+        JPanel centro = new JPanel(new GridLayout(1, 2, 10, 0));
+
+        JPanel pSrv = new JPanel(new BorderLayout(4, 4));
+        pSrv.setBorder(BorderFactory.createTitledBorder("Servicios Adicionales"));
+        pSrv.add(new JScrollPane(new JTable(modCatServicios)), BorderLayout.CENTER);
+
+        JPanel pEsp = new JPanel(new BorderLayout(4, 4));
+        pEsp.setBorder(BorderFactory.createTitledBorder("Especialidades"));
+        pEsp.add(new JScrollPane(new JTable(modCatEspecialidades)), BorderLayout.CENTER);
+
+        centro.add(pSrv);
+        centro.add(pEsp);
+        p.add(centro, BorderLayout.CENTER);
+
+        btnRefrescar.addActionListener(e -> cargarCatalogos());
+        return p;
+    }
+
+    private JPanel construirTabOcupacion() {
+        JPanel p = new JPanel(new BorderLayout(6, 6));
+        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton btnBuscar = new JButton("Consultar");
+
+        top.add(new JLabel("Desde (AAAA-MM-DD):"));
+        top.add(txtDesdeOcup);
+        top.add(new JLabel("Hasta:"));
+        top.add(txtHastaOcup);
+        top.add(btnBuscar);
+
+        p.add(top, BorderLayout.NORTH);
+        p.add(new JScrollPane(new JTable(modOcupacion)), BorderLayout.CENTER);
+
+        btnBuscar.addActionListener(e -> cargarOcupacion());
+        return p;
+    }
+
+    private JPanel construirTabSolicitados() {
+        JPanel p = new JPanel(new BorderLayout(6, 6));
+        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton btnBuscar = new JButton("Consultar");
+
+        top.add(new JLabel("Desde (AAAA-MM-DD):"));
+        top.add(txtDesdeSol);
+        top.add(new JLabel("Hasta:"));
+        top.add(txtHastaSol);
+        top.add(btnBuscar);
+
+        p.add(top, BorderLayout.NORTH);
+        p.add(new JScrollPane(new JTable(modSolicitados)), BorderLayout.CENTER);
+
+        btnBuscar.addActionListener(e -> cargarSolicitados());
+        return p;
+    }
+
     private void cargarCitas() {
         String id = txtIdPaciente.getText().trim();
         if (id.isEmpty()) {
@@ -154,6 +238,51 @@ public class ReportesPanel extends JPanel {
             mostrarError("Use formato de fecha AAAA-MM-DD.");
         } catch (SQLException ex) {
             mostrarError("Error al consultar tasa de cancelación: " + ex.getMessage());
+        }
+    }
+
+    private void cargarCatalogos() {
+        try {
+            modCatServicios.setRowCount(0);
+            for (Object[] fila : dao.listarServiciosAdicionales()) {
+                modCatServicios.addRow(fila);
+            }
+            modCatEspecialidades.setRowCount(0);
+            for (Object[] fila : dao.listarEspecialidades()) {
+                modCatEspecialidades.addRow(fila);
+            }
+        } catch (SQLException ex) {
+            mostrarError("Error al cargar servicios y especialidades: " + ex.getMessage());
+        }
+    }
+
+    private void cargarOcupacion() {
+        try {
+            LocalDate desde = LocalDate.parse(txtDesdeOcup.getText().trim());
+            LocalDate hasta = LocalDate.parse(txtHastaOcup.getText().trim());
+            modOcupacion.setRowCount(0);
+            for (Object[] fila : dao.porcentajeOcupacionMedicos(desde, hasta)) {
+                modOcupacion.addRow(fila);
+            }
+        } catch (DateTimeParseException ex) {
+            mostrarError("Use formato de fecha AAAA-MM-DD.");
+        } catch (SQLException ex) {
+            mostrarError("Error al consultar ocupación de médicos: " + ex.getMessage());
+        }
+    }
+
+    private void cargarSolicitados() {
+        try {
+            LocalDate desde = LocalDate.parse(txtDesdeSol.getText().trim());
+            LocalDate hasta = LocalDate.parse(txtHastaSol.getText().trim());
+            modSolicitados.setRowCount(0);
+            for (Object[] fila : dao.serviciosMasSolicitados(desde, hasta)) {
+                modSolicitados.addRow(fila);
+            }
+        } catch (DateTimeParseException ex) {
+            mostrarError("Use formato de fecha AAAA-MM-DD.");
+        } catch (SQLException ex) {
+            mostrarError("Error al consultar servicios más solicitados: " + ex.getMessage());
         }
     }
 
