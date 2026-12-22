@@ -115,7 +115,26 @@ public class AtencionDAO {
                 throw ex;
             }
         }
-    }
+
+        final String sqlValidarEnCurso = """
+            SELECT num_atencion
+            FROM public.atencion
+            WHERE n_id_paciente = (SELECT n_id_paciente FROM public.atencion WHERE num_atencion = ?)
+                AND estado = 'en curso'
+                AND num_atencion <> ?
+            LIMIT 1""";
+
+        try (PreparedStatement psVal = Conexion.obtener().prepareStatement(sqlValidarEnCurso)) {
+            psVal.setInt(1, numAtencion);
+            psVal.setInt(2, numAtencion);
+            try (ResultSet rs = psVal.executeQuery()) {
+                if (rs.next()) {
+                    throw new IllegalStateException(
+                            "El paciente ya tiene la atención #" + rs.getInt("num_atencion") + " en curso.");
+                }
+            }
+        }
+                            }
 
     /**
      * Registra la llegada del paciente cambiando el estado a 'en curso'.

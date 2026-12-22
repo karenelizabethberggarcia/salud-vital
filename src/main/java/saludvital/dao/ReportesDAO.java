@@ -315,13 +315,12 @@ public class ReportesDAO {
                 INNER JOIN PUBLIC.FACTURA F ON D.NUM_FACTURA = F.NUM_FACTURA
                 INNER JOIN PUBLIC.ATENCION A ON F.NUM_ATENCION = A.NUM_ATENCION
                 INNER JOIN PUBLIC.PACIENTE P ON A.N_ID_PACIENTE = P.N_IDENTIFICACION
-                INNER JOIN PUBLIC.PERSONA PER ON P.N_IDENTIFICACION = PER.N_IDENTIFICACION " + (filtrar ? "
-            WHERE
-                D.ESTADO = ? " : "") + "
+                INNER JOIN PUBLIC.PERSONA PER ON P.N_IDENTIFICACION = PER.N_IDENTIFICACION
+            WHERE d.estado = ?
             ORDER BY
                 D.ESTADO DESC,
                 F.F_EMISION DESC,
-                D.NUM_FACTURA DESC""";
+                D.NUM_FACTURA DESC;""";
 
         List<Object[]> filas = new ArrayList<>();
         try (Connection con = Conexion.obtener();
