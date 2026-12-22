@@ -316,11 +316,7 @@ public class ReportesDAO {
                 INNER JOIN PUBLIC.ATENCION A ON F.NUM_ATENCION = A.NUM_ATENCION
                 INNER JOIN PUBLIC.PACIENTE P ON A.N_ID_PACIENTE = P.N_IDENTIFICACION
                 INNER JOIN PUBLIC.PERSONA PER ON P.N_IDENTIFICACION = PER.N_IDENTIFICACION
-            WHERE
-                (
-                    ? IS NULL
-                    OR D.ESTADO = ?
-                )
+            WHERE d.estado = ?
             ORDER BY
                 D.ESTADO DESC,
                 F.F_EMISION DESC,
