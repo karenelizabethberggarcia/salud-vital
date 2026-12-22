@@ -296,4 +296,54 @@ public class ReportesDAO {
         }
         return filas;
     }
+
+    /** Reporte 7: Pacientes con deudas (Dirección). */
+    public List<Object[]> listarDeudas(String estado) throws SQLException {
+        boolean filtrar = estado != null && !estado.isBlank() && !"todas".equalsIgnoreCase(estado);
+        final String sql = """
+            SELECT
+                D.ID_DEUDA,
+                D.NUM_FACTURA,
+                F.NUM_ATENCION,
+                F.F_EMISION,
+                P.N_IDENTIFICACION,
+                CONCAT(PER.NOMBRES, ' ', PER.APELLIDOS) AS PACIENTE,
+                D.SALDO_PENDIENTE,
+                D.ESTADO
+            FROM
+                PUBLIC.DEUDA D
+                INNER JOIN PUBLIC.FACTURA F ON D.NUM_FACTURA = F.NUM_FACTURA
+                INNER JOIN PUBLIC.ATENCION A ON F.NUM_ATENCION = A.NUM_ATENCION
+                INNER JOIN PUBLIC.PACIENTE P ON A.N_ID_PACIENTE = P.N_IDENTIFICACION
+                INNER JOIN PUBLIC.PERSONA PER ON P.N_IDENTIFICACION = PER.N_IDENTIFICACION " + (filtrar ? "
+            WHERE
+                D.ESTADO = ? " : "") + "
+            ORDER BY
+                D.ESTADO DESC,
+                F.F_EMISION DESC,
+                D.NUM_FACTURA DESC""";
+
+        List<Object[]> filas = new ArrayList<>();
+        try (Connection con = Conexion.obtener();
+                PreparedStatement ps = con.prepareStatement(sql)) {
+            if (filtrar) {
+                ps.setString(1, estado);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    filas.add(new Object[]{
+                            rs.getInt("id_deuda"),
+                            rs.getInt("num_factura"),
+                            rs.getInt("num_atencion"),
+                            rs.getDate("f_emision"),
+                            rs.getString("n_identificacion"),
+                            rs.getString("paciente"),
+                            rs.getBigDecimal("saldo_pendiente"),
+                            rs.getString("estado")
+                    });
+                }
+            }
+        }
+        return filas;
+    }
 }

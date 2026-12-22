@@ -6,6 +6,9 @@ import saludvital.vista.administracion.AdminCatalogosPanel;
 import saludvital.vista.administracion.AdminConveniosPanel;
 import saludvital.vista.administracion.AdminCostosPanel;
 import saludvital.vista.administracion.AdminServiciosPanel;
+import saludvital.vista.administracion.MedicosPanel;
+import saludvital.vista.administracion.UsuariosPanel;
+import saludvital.vista.direccion.DeudasPanel;
 import saludvital.vista.direccion.ReportesPanel;
 import saludvital.vista.recepcion.CitasPanel;
 import saludvital.vista.recepcion.CostosDescuentosPanel;
@@ -14,7 +17,6 @@ import saludvital.vista.recepcion.MedicosDisponiblesPanel;
 import saludvital.vista.recepcion.PacientesPanel;
 import saludvital.vista.recepcion.SinCitaPanel;
 
-import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -46,21 +48,16 @@ public class MenuPrincipalFrame extends JFrame {
                 pestanas.addTab("Costos y Descuentos", new CostosDescuentosPanel());
             }
             case ADMINISTRADOR -> {
-                pestanas.addTab("Tarifas", pendiente("servicios"));
                 pestanas.addTab("Costos de Consultas", new AdminCostosPanel());
                 pestanas.addTab("Convenios", new AdminConveniosPanel());
                 pestanas.addTab("Catálogos", new AdminCatalogosPanel());
-                pestanas.addTab("Médicos", pendiente("Médicos y horarios"));
-                pestanas.addTab("Usuarios", pendiente("Usuarios y roles"));
                 pestanas.addTab("Costos de Consultas", new AdminCostosPanel());
                 pestanas.addTab("Servicios Adicionales", new AdminServiciosPanel());
+                pestanas.addTab("Médicos y Horarios", new MedicosPanel());
+                pestanas.addTab("Usuarios y Roles", new UsuariosPanel());
             }
             case DIRECCION -> {
-                pestanas.addTab("Servicios", pendiente("Listado de servicios y especialidades"));
-                pestanas.addTab("Citas de paciente", pendiente("Informe de citas de un paciente"));
-                pestanas.addTab("Ingresos", pendiente("Consolidado mensual de servicios adicionales"));
-                pestanas.addTab("Estadísticas", pendiente("Ocupación, más solicitados, cancelación"));
-                pestanas.addTab("Deudas", pendiente("Pacientes con deudas"));
+                pestanas.addTab("Deudas", new DeudasPanel());
                 pestanas.addTab("Reportes", new ReportesPanel());
             }
         }
@@ -79,12 +76,5 @@ public class MenuPrincipalFrame extends JFrame {
         add(pestanas, BorderLayout.CENTER);
         pack();
         setLocationRelativeTo(null);
-    }
-
-    private JPanel pendiente(String descripcion) {
-        JPanel p = new JPanel(new BorderLayout());
-        p.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        p.add(new JLabel("Pendiente de construir: " + descripcion), BorderLayout.NORTH);
-        return p;
     }
 }
