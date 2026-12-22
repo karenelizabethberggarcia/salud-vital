@@ -9,6 +9,7 @@ import saludvital.vista.administracion.AdminServiciosPanel;
 import saludvital.vista.direccion.ReportesPanel;
 import saludvital.vista.recepcion.CitasPanel;
 import saludvital.vista.recepcion.CostosDescuentosPanel;
+import saludvital.vista.recepcion.FacturacionPanel;
 import saludvital.vista.recepcion.MedicosDisponiblesPanel;
 import saludvital.vista.recepcion.PacientesPanel;
 import saludvital.vista.recepcion.SinCitaPanel;
@@ -41,7 +42,7 @@ public class MenuPrincipalFrame extends JFrame {
                 pestanas.addTab("Médicos disponibles", new MedicosDisponiblesPanel());
                 pestanas.addTab("Citas", new CitasPanel());
                 pestanas.addTab("Sin cita", new SinCitaPanel());
-                pestanas.addTab("Facturación", pendiente("Cargos, factura, pagos y deuda"));
+                pestanas.addTab("Facturación", new FacturacionPanel());
                 pestanas.addTab("Costos y Descuentos", new CostosDescuentosPanel());
             }
             case ADMINISTRADOR -> {

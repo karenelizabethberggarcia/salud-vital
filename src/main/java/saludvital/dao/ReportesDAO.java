@@ -95,22 +95,22 @@ public class ReportesDAO {
     /** Reporte 2: Consolidado mensual de ingresos por servicios adicionales. */
     public List<Object[]> consolidadoServicios(int mes, int anio) throws SQLException {
         final String sql = """
-                SELECT
-                    sa.nombre AS servicio,
-                    ts.nombre AS tipo_servicio,
-                    COALESCE(SUM(ca.cantidad * sa.costo_unitario), 0) AS total_recaudado
-                FROM public.srv_adicional sa
-                INNER JOIN public.tipo_servicio ts ON sa.cod_tipo_servicio = ts.cod_tipo_servicio
-                LEFT JOIN public.cargo ca ON sa.cod_servicio = ca.cod_servicio
-                LEFT JOIN public.factura f ON ca.num_factura = f.num_factura
-                    AND EXTRACT(MONTH FROM f.f_emision) = ?
-                    AND EXTRACT(YEAR FROM f.f_emision) = ?
-                GROUP BY sa.cod_servicio, sa.nombre, ts.nombre
-                ORDER BY total_recaudado DESC, sa.nombre""";
+            SELECT
+                sa.nombre AS servicio,
+                ts.nombre AS tipo_servicio,
+                COALESCE(SUM(CASE WHEN f.num_factura IS NOT NULL THEN ca.cantidad * sa.costo_unitario ELSE 0 END), 0) AS total_recaudado
+            FROM public.srv_adicional sa
+            INNER JOIN public.tipo_servicio ts ON sa.cod_tipo_servicio = ts.cod_tipo_servicio
+            LEFT JOIN public.cargo ca ON sa.cod_servicio = ca.cod_servicio
+            LEFT JOIN public.factura f ON ca.num_factura = f.num_factura
+                AND EXTRACT(MONTH FROM f.f_emision) = ?
+                AND EXTRACT(YEAR FROM f.f_emision) = ?
+            GROUP BY sa.cod_servicio, sa.nombre, ts.nombre
+            ORDER BY total_recaudado DESC, sa.nombre""";
 
         List<Object[]> filas = new ArrayList<>();
         try (Connection con = Conexion.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, mes);
             ps.setInt(2, anio);
             try (ResultSet rs = ps.executeQuery()) {
